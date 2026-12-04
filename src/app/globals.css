@@ -1,0 +1,278 @@
+@import "tailwindcss";
+
+/* pc: decide o que aparece na revista (rodapé, setas e pontos sobre a foto, barra do carrinho): tela larga ou mouse, mesmo em janela estreita.
+   O spread de 2 páginas e seus tamanhos continuam em lg (≥ 1024px). */
+@custom-variant pc {
+  @media (min-width: 1024px) { @slot; }
+  @media (hover: hover) and (pointer: fine) { @slot; }
+}
+/* Notebook: janela baixa com mouse. A página do produto fica mais compacta, para os tamanhos aparecerem sem rolar. */
+@custom-variant baixa (@media (min-width: 1024px) and (max-height: 760px) and (hover: hover) and (pointer: fine));
+
+@theme {
+  --color-papel: #FAF8F4;
+  --color-mesa: #ECE9E4;
+  --color-branco: #FFFFFF;
+  --color-areia: #EAD7BC;
+  --color-tinta: #1C1A17;
+  --color-tinta-2: #57524B;
+  --color-tinta-3: #69635A;
+  --color-linha: #D9D3CA;
+  --color-borda-campo: #8C857A;
+  --color-erro: #A12A1F;
+  --color-foco: #1F5FBF;
+
+  /* status de estoque (MASTER 2.2) e de pedido pendente (5.12) */
+  --color-ok: #3F5E34;
+  --color-ok-fundo: #E6EDDD;
+  --color-ultimas: #94391D;
+  --color-ultimas-fundo: #F5E1D6;
+  --color-esgotado: #5E594F;
+  --color-esgotado-fundo: #E4E0D9;
+  --color-breve: #1B5560;
+  --color-breve-fundo: #D9E9EB;
+  --color-pendente: #7A5300;
+  --color-pendente-fundo: #F6EBCF;
+
+  --font-titulo: var(--font-bodoni), Georgia, serif;
+  --font-texto: var(--font-jost), system-ui, sans-serif;
+  --font-caneta: var(--font-caveat), cursive;
+
+  --radius-pilula: 999px;
+  --radius-etiqueta: 3px;
+  --radius-campo: 8px;
+  --radius-cartao: 14px;
+  --radius-folha: 20px;
+
+  --shadow-flutuante: 0 6px 20px rgb(28 26 23 / .22);
+  --shadow-folha: 0 -8px 32px rgb(28 26 23 / .18);
+
+  --ease-padrao: cubic-bezier(.3, .7, .2, 1);
+}
+
+/* inline: a utilidade lê var(--destaque) no próprio elemento, então [data-destaque] em qualquer ancestral vale */
+@theme inline {
+  --color-destaque: var(--destaque);
+  --color-sobre-destaque: var(--sobre-destaque);
+  --color-menu: var(--menu);
+}
+
+:root {
+  --destaque: #C29A6B;
+  --sobre-destaque: #1C1A17;
+  --menu: #5E452B; /* menu e ícones do painel (CORES_MENU); a loja troca no layout do painel */
+  --m-rapido: 150ms;
+  --m-medio: 280ms;
+}
+
+/* Mesmos hex de CORES_DESTAQUE (src/lib/cores.ts); conferido por destaque-css.test.ts */
+[data-destaque="caramelo"] { --destaque: #C29A6B; --sobre-destaque: #1C1A17; }
+[data-destaque="terracota"] { --destaque: #A64B2A; --sobre-destaque: #FFFFFF; }
+[data-destaque="rosa-queimado"] { --destaque: #A3536D; --sobre-destaque: #FFFFFF; }
+[data-destaque="vinho"] { --destaque: #6D1F35; --sobre-destaque: #FFFFFF; }
+[data-destaque="oliva"] { --destaque: #646B2C; --sobre-destaque: #FFFFFF; }
+[data-destaque="esmeralda"] { --destaque: #1D6A50; --sobre-destaque: #FFFFFF; }
+[data-destaque="marinho"] { --destaque: #1F2E57; --sobre-destaque: #FFFFFF; }
+[data-destaque="preto"] { --destaque: #1C1A17; --sobre-destaque: #FFFFFF; }
+
+body {
+  background: var(--color-mesa);
+  color: var(--color-tinta);
+  font-family: var(--font-texto);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1 {
+  font-family: var(--font-titulo);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+/* Rádios e caixas de seleção nativos na cor do texto, não no azul do navegador */
+input[type="radio"], input[type="checkbox"] { accent-color: var(--color-tinta); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --m-rapido: 0ms; --m-medio: 120ms; }
+}
+
+/* Escala tipográfica da revista (MASTER 3): celular → desktop ≥ 1024px. No PC, o nome do produto divide a página com a foto:
+   20px até 1279px e 22px a partir de 1280px (protótipo da Fase 13). */
+:root {
+  --t-capa: 44px;
+  --t-produto: 22px;
+}
+@media (min-width: 1024px) {
+  :root { --t-capa: 72px; --t-produto: 20px; }
+}
+@media (min-width: 1280px) {
+  :root { --t-produto: 22px; }
+}
+@media (min-width: 1024px) and (max-height: 760px) and (hover: hover) and (pointer: fine) {
+  :root { --t-produto: 18px; }
+}
+.t-capa { font-family: var(--font-titulo); font-weight: 500; font-size: var(--t-capa); line-height: 1; overflow-wrap: break-word; }
+.t-produto { font-family: var(--font-titulo); font-weight: 600; font-size: var(--t-produto); line-height: 1.15; text-transform: uppercase; letter-spacing: .04em; overflow-wrap: break-word; }
+
+/* Sombra da lombada de uma página, por cima da página inteira. Celular e tablet: lombada leve à esquerda e curvatura na borda
+   direita (protótipo da Fase 13). PC: cada página desenha a sua metade da sombra do meio do spread (no protótipo, um degradê só
+   de 44% a 56% do spread), assim a capa sozinha à direita também tem lombada; a página esquerda usa a versão espelhada. */
+.lombada { background: linear-gradient(90deg, rgb(28 26 23 / .16), rgb(28 26 23 / .04) 4%, transparent 9%, transparent 92%, rgb(28 26 23 / .06)); }
+@media (min-width: 1024px) {
+  .lombada { background: linear-gradient(90deg, rgb(28 26 23 / .20), rgb(28 26 23 / .06) 4%, transparent 12%); }
+}
+
+/* Celular e tablet (revista.md 2, Fase 13): 3 folhas empilhadas de cada lado (papel + fio de linha), cada uma 1px mais curta
+   em cima e embaixo, como pilha; mais a sombra da revista pousada na mesa. Valores do protótipo. */
+@utility folhas-cel {
+  box-shadow:
+    -3px 0 0 0 #F3F0EA, -4px 0 0 0 #C9C0B3, -7px 0 0 -1px #EEEAE3, -8px 0 0 -1px #C4BBAD, -11px 0 0 -2px #E9E4DC, -12px 0 0 -2px #BEB4A6,
+    3px 0 0 0 #F3F0EA, 4px 0 0 0 #C9C0B3, 7px 0 0 -1px #EEEAE3, 8px 0 0 -1px #C4BBAD, 11px 0 0 -2px #E9E4DC, 12px 0 0 -2px #BEB4A6,
+    0 2px 4px rgb(28 26 23 / .14), 0 20px 32px -12px rgb(28 26 23 / .38);
+}
+
+/* PC (revista.md 2, Fase 13): bordas de folhas empilhadas do lado de fora de cada página do spread (papel e fio de linha
+   alternados). Valores do protótipo. */
+@utility folhas-esq {
+  box-shadow: -2px 0 0 #F2EFE9, -3px 0 0 var(--color-linha), -5px 0 0 #F2EFE9, -6px 0 0 #D2CBC0, -8px 0 0 #EFEBE4, -9px 0 0 #CDC5B9;
+}
+@utility folhas-dir {
+  box-shadow: 2px 0 0 #F2EFE9, 3px 0 0 var(--color-linha), 5px 0 0 #F2EFE9, 6px 0 0 #D2CBC0, 8px 0 0 #EFEBE4, 9px 0 0 #CDC5B9;
+}
+
+/* Toque no Adicionar apagado (revista.md 6): os tamanhos com estoque piscam com um contorno na cor de destaque. Com movimento
+   reduzido, nada pisca: o grupo ganha um contorno parado e o foco vai para o primeiro tamanho. */
+@keyframes chamar { 30% { box-shadow: 0 0 0 3px var(--destaque); } }
+@media (prefers-reduced-motion: no-preference) {
+  .chamar-tamanho { animation: chamar 700ms var(--ease-padrao); }
+}
+/* Com movimento reduzido, o foco por script pode não mostrar o anel (:focus-visible): um contorno parado marca o grupo. */
+@media (prefers-reduced-motion: reduce) {
+  [data-chamar] { box-shadow: 0 0 0 3px var(--destaque); }
+}
+
+/* Virada de revista (revista.md 3, ajustes de 2026-12-02; Transicao.tsx): a folha gira presa na lombada, sem esmaecer, e a de
+   baixo fica parada e inteira desde o começo. As unidades ficam empilhadas na mesma célula do grid; as que não estão à vista
+   ficam escondidas (visibility). A que sai só some quando o giro termina (atraso do visibility); o fim desse atraso conclui a
+   virada. Mesma duração e curva simétrica nos dois sentidos.
+   Celular e tablet (600ms): a folha ([data-area]) gira na borda esquerda, com perspectiva de 1400px. Avançar: a atual fica por
+   cima e vai de 0 a -90° (a borda direita vem para a frente e vai para a esquerda). Voltar: a anterior vem por cima de -90° a 0.
+   PC (800ms): avançar gira a página da direita na lombada central de 0 a -90° e depois a nova da esquerda de 90° a 0, 400ms
+   cada; voltar é o espelho. Na metade, com a primeira folha de lado, a unidade que entra passa para cima (z-index com atraso). */
+[data-giro] { --virada: 600ms; --ease-virada: cubic-bezier(.45, .05, .35, 1); }
+[data-giro="pc"] { --virada: 800ms; }
+[data-virada] { z-index: 0; transition: visibility 0s linear var(--virada); }
+[data-virada]:not([data-virada="atual"]) { visibility: hidden; pointer-events: none; }
+[data-virada="atual"] { z-index: 1; transition: visibility 0s; }
+[data-giro="celular"] > [data-virada="sai-frente"] { z-index: 2; }
+[data-giro="celular"] > [data-virada] { perspective: 1400px; }
+[data-giro="celular"] > [data-virada] > * { transform-origin: 0 50%; transition: transform var(--virada) var(--ease-virada); }
+[data-giro="celular"] > :is([data-virada="sai-frente"], [data-virada="vem-tras"]) > * { transform: rotateY(-90deg); }
+[data-giro="pc"] > [data-virada^="sai-"] { z-index: 1; }
+[data-giro="pc"] > [data-virada="atual"] { z-index: 2; transition: visibility 0s, z-index 0s linear calc(var(--virada) / 2); }
+/* Voltou atrás no meio do giro: as camadas ficam como estão até a metade, para a folha que estava virando não sumir. */
+[data-giro="pc"][data-desistiu] > [data-virada^="sai-"] { transition: visibility 0s linear var(--virada), z-index 0s linear calc(var(--virada) / 2); }
+[data-giro="pc"] [data-lado] { transition: transform calc(var(--virada) / 2) var(--ease-virada); }
+[data-giro="pc"] > [data-virada="atual"] [data-lado] { transition-delay: calc(var(--virada) / 2); }
+[data-giro="pc"] [data-lado="dir"] { transform-origin: 0 50%; }
+[data-giro="pc"] [data-lado="esq"] { transform-origin: 100% 50%; }
+[data-giro="pc"] > :is([data-virada="sai-frente"], [data-virada="vem-tras"]) [data-lado="dir"] { transform: perspective(2400px) rotateY(-90deg); }
+[data-giro="pc"] > :is([data-virada="sai-tras"], [data-virada="vem-frente"]) [data-lado="esq"] { transform: perspective(2400px) rotateY(90deg); }
+/* Salto direto (sumário, endereço): troca sem animar */
+[data-sem-animar] [data-virada], [data-sem-animar] [data-virada] > *, [data-sem-animar] [data-lado] { transition: none; }
+/* Movimento reduzido: só esmaece, em 120ms, sem girar */
+@media (prefers-reduced-motion: reduce) {
+  [data-virada] > *, [data-giro] [data-lado] { transform: none !important; transition: none; }
+  [data-giro] > [data-virada] { transition: opacity 120ms linear, visibility 0s linear 120ms; }
+  [data-giro] > [data-virada]:not([data-virada="atual"]) { opacity: 0; }
+  [data-giro] > [data-virada="atual"] { transition: opacity 120ms linear; }
+}
+
+/* Movimento só em resposta a uma ação (MASTER 4) */
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes subir { from { transform: translateY(100%); } to { transform: none; } }
+.troca-foto { animation: aparecer var(--m-rapido) var(--ease-padrao); }
+.visor[open] { animation: aparecer var(--m-rapido) var(--ease-padrao); }
+.folha[open] { animation: subir var(--m-medio) var(--ease-padrao); }
+@media (min-width: 1024px) {
+  .folha[open] { animation: aparecer var(--m-medio) var(--ease-padrao); }
+}
+
+/* Sumário (MASTER 5.10): gaveta pela esquerda em celular e PC; com movimento reduzido, aparece sem deslizar */
+@keyframes entra-esquerda { from { transform: translateX(-100%); } to { transform: none; } }
+.gaveta-esq[open] { animation: entra-esquerda var(--m-medio) var(--ease-padrao); }
+@media (prefers-reduced-motion: reduce) {
+  .gaveta-esq[open] { animation: none; }
+}
+
+/* Carrinho (MASTER 5.5, 5.6, 5.7): barra sobe em --m-medio, contador pulsa 1→1.2→1, gaveta entra pelo lado no desktop */
+@keyframes sobe-barra { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pulsa { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+@keyframes entra-lado { from { transform: translateX(100%); } to { transform: none; } }
+.barra-carrinho { animation: sobe-barra var(--m-medio) var(--ease-padrao); }
+.pulsa { animation: pulsa var(--m-medio) var(--ease-padrao); }
+@media (min-width: 1024px) {
+  .folha-gaveta[open] { animation: entra-lado var(--m-medio) var(--ease-padrao); }
+}
+
+/* Dica de folhear (revista.md 4). Celular, em toda visita: o canto da capa dobra 2 vezes e para (a Revista o mostra de novo
+   depois de 5s parada na capa). PC, só na primeira visita: a seta de caneta se desenha. Com movimento reduzido, o canto fica
+   levantado parado enquanto está à vista e a seta já aparece desenhada. */
+@keyframes levanta-canto { 0%, 50%, 100% { width: 0; height: 0; } 65%, 82% { width: 80px; height: 80px; } }
+.dica-canto { width: 56px; height: 56px; }
+@media (prefers-reduced-motion: no-preference) {
+  .dica-canto { animation: levanta-canto 2.8s var(--ease-padrao) .6s 2; width: 0; height: 0; }
+  .dica-traco { stroke-dasharray: 260; stroke-dashoffset: 260; animation: desenha-traco 1.2s var(--ease-padrao) .3s forwards; }
+  .dica-surge { animation: dica-surge .4s var(--ease-padrao) both; }
+}
+@keyframes desenha-traco { to { stroke-dashoffset: 0; } }
+@keyframes dica-surge { from { opacity: 0; } to { opacity: 1; } }
+
+/* Link com ?p=N (N > 1): o HTML do servidor traz a capa; até hidratar, esconde as páginas pré-montagem para não piscar a capa
+   antes da página pedida. A classe vem do script inline de [slug]/page.tsx; depois de hidratar, estes blocos deixam de existir. */
+html.com-p .pre-montagem { visibility: hidden; }
+
+/* Revista e Banca: até o `load`, as fontes da web não são pedidas (foto, CSS e JS ficam com a banda); Vitrine.tsx tira a classe depois.
+   Enquanto isso, o texto sai numa fonte do aparelho ajustada à largura e à altura da Bodoni Moda e da Jost (size-adjust e
+   *-override, medidos no Chromium com o mesmo texto), para a troca não mudar a quebra das linhas e não empurrar a página (CLS).
+   Georgia (Windows, Mac, iOS) e Noto Serif (Android) no título; Segoe UI (Windows), Roboto (Android) e Arial (Mac, iOS) no texto.
+   Cada peso aponta para a face certa do aparelho, para não sair negrito sintético. Sem a face local, cai na família seguinte.
+   As mesmas reservas vêm depois da fonte da web em --font-bodoni e --font-jost (layout.tsx): sem isso, entre liberar as fontes
+   e elas chegarem, o texto voltava à Georgia crua e trocava a quebra de linha duas vezes. */
+@font-face { font-family: "Bodoni reserva Georgia"; src: local("Georgia"); font-weight: 400 500; size-adjust: 105.14%; ascent-override: 107.48%; descent-override: 38.04%; line-gap-override: 0%; }
+@font-face { font-family: "Bodoni reserva Georgia"; src: local("Georgia Bold"); font-weight: 600 700; size-adjust: 91.91%; ascent-override: 122.95%; descent-override: 43.52%; line-gap-override: 0%; }
+@font-face { font-family: "Bodoni reserva Noto"; src: local("Noto Serif"); font-weight: 400 500; size-adjust: 98.47%; ascent-override: 114.76%; descent-override: 40.62%; line-gap-override: 0%; }
+@font-face { font-family: "Bodoni reserva Noto"; src: local("Noto Serif Bold"); font-weight: 600 700; size-adjust: 94.34%; ascent-override: 119.78%; descent-override: 42.40%; line-gap-override: 0%; }
+@font-face { font-family: "Jost reserva Segoe"; src: local("Segoe UI"); font-weight: 400; size-adjust: 96.35%; ascent-override: 111.05%; descent-override: 39.44%; line-gap-override: 0%; }
+@font-face { font-family: "Jost reserva Segoe"; src: local("Segoe UI Semibold"); font-weight: 500; size-adjust: 97.50%; ascent-override: 109.74%; descent-override: 38.97%; line-gap-override: 0%; }
+@font-face { font-family: "Jost reserva Segoe"; src: local("Segoe UI Semibold"); font-weight: 600 700; size-adjust: 100.21%; ascent-override: 106.78%; descent-override: 37.92%; line-gap-override: 0%; }
+@font-face { font-family: "Jost reserva Roboto"; src: local("Roboto"); font-weight: 400; size-adjust: 94.61%; ascent-override: 113.10%; descent-override: 40.16%; line-gap-override: 0%; }
+@font-face { font-family: "Jost reserva Roboto"; src: local("Roboto Medium"); font-weight: 500; size-adjust: 98.00%; ascent-override: 109.18%; descent-override: 38.78%; line-gap-override: 0%; }
+@font-face { font-family: "Jost reserva Roboto"; src: local("Roboto Bold"); font-weight: 600 700; size-adjust: 100.43%; ascent-override: 106.54%; descent-override: 37.84%; line-gap-override: 0%; }
+@font-face { font-family: "Jost reserva Arial"; src: local("Arial"); font-weight: 400; size-adjust: 93.76%; ascent-override: 114.12%; descent-override: 40.53%; line-gap-override: 0%; }
+@font-face { font-family: "Jost reserva Arial"; src: local("Arial Bold"); font-weight: 500; size-adjust: 91.38%; ascent-override: 117.09%; descent-override: 41.58%; line-gap-override: 0%; }
+@font-face { font-family: "Jost reserva Arial"; src: local("Arial Bold"); font-weight: 600 700; size-adjust: 93.92%; ascent-override: 113.93%; descent-override: 40.46%; line-gap-override: 0%; }
+.fontes-pendentes {
+  --font-titulo: "Bodoni reserva Georgia", "Bodoni reserva Noto", Georgia, serif;
+  --font-texto: "Jost reserva Segoe", "Jost reserva Roboto", "Jost reserva Arial", system-ui, sans-serif;
+}
+
+/* Lombada leve de uma folha avulsa (capas da Banca e folha das telas de "não encontrada"), sem a versão de spread do PC.
+   Valores do protótipo da Fase 13 (loja-publica.html). */
+.lombada-folha { background: linear-gradient(90deg, rgb(28 26 23 / .14), rgb(28 26 23 / .04) 4%, transparent 9%, transparent 92%, rgb(28 26 23 / .06)); }
+
+/* Painel (MASTER 5.12): título da tela; no celular a barra inferior some enquanto um campo de texto tem foco (teclado aberto) */
+:root { --t-titulo: 24px; }
+@media (min-width: 1024px) { :root { --t-titulo: 28px; } }
+.t-titulo { font-family: var(--font-titulo); font-weight: 600; font-size: var(--t-titulo); line-height: 1.2; overflow-wrap: break-word; }
+/* Subtítulo de cartão ou seção (MASTER 3: Jost 600 18/1.3) */
+.t-subtitulo { font-family: var(--font-texto); font-weight: 600; font-size: 18px; line-height: 1.3; overflow-wrap: break-word; }
+@media (max-width: 1023px) {
+  /* Volta 0,3 s depois: se voltasse na hora, entraria entre o dedo e um botão no fim da tela e o toque se perderia. */
+  .nav-painel { transition: visibility 0s linear .3s; }
+  body:has(input:not([type="checkbox"], [type="radio"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="range"], [type="color"]):focus, textarea:focus, select:focus) .nav-painel { visibility: hidden; transition-delay: 0s; }
+}

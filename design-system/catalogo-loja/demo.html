@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalogou · design system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#FAF8F4;--mesa:#ECE9E4;--branco:#FFFFFF;--tinta:#1C1A17;--tinta-2:#57524B;--tinta-3:#69635A;
+  --linha:#D9D3CA;--borda-campo:#8C857A;--erro:#A12A1F;--foco:#1F5FBF;
+  --destaque:#C29A6B;--sobre-destaque:#1C1A17;
+  --f-titulo:"Bodoni Moda",Georgia,serif;--f-texto:"Jost",system-ui,sans-serif;
+  --s-pagina:0 1px 2px rgb(28 26 23/.08),0 12px 32px rgb(28 26 23/.10);
+  --s-flutuante:0 6px 20px rgb(28 26 23/.22);--s-folha:0 -8px 32px rgb(28 26 23/.18);
+  --curva:cubic-bezier(.3,.7,.2,1);
+}
+[data-destaque=caramelo]{--destaque:#C29A6B;--sobre-destaque:#1C1A17}
+[data-destaque=terracota]{--destaque:#A64B2A;--sobre-destaque:#fff}
+[data-destaque=rosa]{--destaque:#A3536D;--sobre-destaque:#fff}
+[data-destaque=vinho]{--destaque:#6D1F35;--sobre-destaque:#fff}
+[data-destaque=oliva]{--destaque:#646B2C;--sobre-destaque:#fff}
+[data-destaque=esmeralda]{--destaque:#1D6A50;--sobre-destaque:#fff}
+[data-destaque=marinho]{--destaque:#1F2E57;--sobre-destaque:#fff}
+[data-destaque=preto]{--destaque:#1C1A17;--sobre-destaque:#fff}
+*{box-sizing:border-box;margin:0}
+body{background:var(--mesa);color:var(--tinta);font:400 16px/1.5 var(--f-texto);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.tit{font-family:var(--f-titulo)}
+.num{font-variant-numeric:tabular-nums}
+
+/* layout da demo */
+.demo{display:grid;gap:32px;max-width:1180px;margin:0 auto;padding:16px 12px 120px}
+@media(min-width:1024px){.demo{grid-template-columns:400px 1fr;gap:56px;padding:32px}.palco{position:sticky;top:24px;align-self:start}}
+.doc{display:flex;flex-direction:column;gap:48px;max-width:680px}
+.doc h2{font:600 28px/1.2 var(--f-titulo);margin-bottom:8px}
+.doc p.leg{color:var(--tinta-2);margin-bottom:20px;max-width:60ch}
+.bloco{background:var(--papel);padding:24px 20px;border:1px solid var(--linha);border-radius:8px}
+
+/* ===== revista no celular ===== */
+.tela{position:relative;height:min(760px,calc(100dvh - 32px));min-height:600px;background:var(--mesa);display:flex;flex-direction:column;overflow:hidden;border-radius:12px;outline:1px solid var(--linha)}
+.cab{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px}
+.cab .marca{font:600 20px/1 var(--f-titulo)}
+.cab .acoes{display:flex}
+.ic{width:44px;height:44px;display:grid;place-items:center;position:relative;border-radius:999px}
+.ic svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.contador{position:absolute;top:4px;right:2px;min-width:20px;height:20px;border-radius:999px;background:var(--destaque);color:var(--sobre-destaque);font:600 12px/20px var(--f-texto);text-align:center;padding:0 5px}
+.contador[hidden]{display:none}
+.pulsa{animation:pulsa 280ms var(--curva)}
+@keyframes pulsa{50%{transform:scale(1.2)}}
+.livro{flex:1;position:relative;margin:0 12px;perspective:2400px}
+.pag{position:absolute;inset:0;background:var(--papel);box-shadow:var(--s-pagina);transform-origin:left center;backface-visibility:hidden;overflow:hidden;--a:0;transform:rotateY(calc(var(--a)*1deg))}
+.pag::before{content:"";position:absolute;inset:0 auto 0 0;width:8%;background:linear-gradient(90deg,rgb(28 26 23/.16),transparent);pointer-events:none;z-index:3}
+.pag .luz{position:absolute;inset:0;background:linear-gradient(90deg,rgb(28 26 23/.0),rgb(28 26 23/.5));opacity:0;pointer-events:none;z-index:4}
+.rod{height:72px;flex:none;display:flex;align-items:center;gap:4px;padding:0 84px 0 4px}
+.rod .ind{min-width:64px;text-align:center}
+.rod .ind{font:500 14px var(--f-texto);color:var(--tinta-3)}
+.foto{position:relative;background:
+  radial-gradient(60% 50% at 50% 38%,rgb(255 255 255/.35),transparent 70%),
+  linear-gradient(160deg,var(--f1,#d9c7ad),var(--f2,#a88d6b));}
+.foto .silh{position:absolute;left:50%;bottom:0;width:46%;height:82%;transform:translateX(-50%);border-radius:40% 40% 8% 8%/18% 18% 4% 4%;background:rgb(28 26 23/.18)}
+.foto .silh::before{content:"";position:absolute;left:50%;top:-14%;width:34%;aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:inherit}
+
+/* capa */
+.capa .foto{position:absolute;inset:0}
+.capa .deg{position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(0deg,rgb(28 26 23/.6),transparent)}
+.capa .txt{position:absolute;left:20px;right:20px;bottom:24px;color:var(--papel)}
+.capa h1{font:500 44px/1 var(--f-titulo)}
+.capa p{margin-top:8px}
+.capa .dica{margin-top:20px;font-size:14px;opacity:.9;display:flex;gap:6px;align-items:center}
+
+/* abertura */
+.abert .foto{height:60%}
+.abert .txt{padding:24px 20px}
+.abert .sec{font:500 14px var(--f-texto);color:var(--tinta-3)}
+.abert h2{font:500 40px/1.05 var(--f-titulo);margin-top:4px}
+
+/* produto */
+.prod{display:flex;flex-direction:column}
+.prod .foto{flex:1 1 56%;min-height:0}
+.marcador{position:absolute;top:12px;left:12px;background:var(--papel);border:1px solid var(--linha);font:500 12px/1 var(--f-texto);padding:6px 8px;border-radius:3px;z-index:2}
+.pontos{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:2px}
+.pontos button{width:24px;height:24px;display:grid;place-items:center}
+.pontos button::after{content:"";width:7px;height:7px;border-radius:50%;background:rgb(250 248 244/.6)}
+.pontos button[aria-current]::after{background:var(--papel)}
+.info{flex:none;padding:14px 20px 16px;display:flex;flex-direction:column;gap:10px}
+.info h3{font:600 22px/1.15 var(--f-titulo);text-transform:uppercase;letter-spacing:.04em}
+.info .desc{color:var(--tinta-2);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lin{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lin .rot{font:500 14px var(--f-texto);min-width:64px}
+.lin .rot b{font-weight:400;color:var(--tinta-2)}
+.cores{display:flex}
+.cor{width:44px;height:44px;display:grid;place-items:center}
+.cor span{width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgb(28 26 23/.15)}
+.cor[aria-pressed=true] span{box-shadow:inset 0 0 0 1px rgb(28 26 23/.15),0 0 0 2px var(--papel),0 0 0 4px var(--tinta)}
+.tams{display:flex;gap:6px;flex-wrap:wrap}
+.tam{position:relative;min-width:44px;height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--borda-campo);background:var(--papel);font:500 16px var(--f-texto)}
+.tam[aria-pressed=true]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.tam.zero{background:var(--mesa);border-color:transparent;color:var(--tinta-3);text-decoration:line-through}
+.tam.zero[aria-pressed=true]{outline:2px solid var(--tinta);outline-offset:1px;background:var(--mesa);color:var(--tinta-3)}
+.tam.poucas::after{content:"";position:absolute;top:3px;right:5px;width:6px;height:6px;border-radius:50%;background:#94391D}
+
+/* selo etiqueta */
+.selo{--sf:#E6EDDD;--st:#3F5E34;display:inline-flex;align-items:center;height:24px;padding:0 8px 0 15px;font:500 12px/1 var(--f-texto);color:var(--st);background:radial-gradient(circle at 7px 50%,var(--papel) 2px,transparent 2.5px),var(--sf);clip-path:polygon(5px 0,100% 0,100% 100%,5px 100%,0 50%);border-radius:0 3px 3px 0;white-space:nowrap}
+.selo.ult{--sf:#F5E1D6;--st:#94391D}
+.selo.esg{--sf:#E4E0D9;--st:#5E594F}
+.selo.volta{--sf:#D9E9EB;--st:#1B5560}
+.selo.pend{--sf:#F6EBCF;--st:#7A5300}
+
+/* botões */
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;height:52px;padding:0 24px;border-radius:999px;font:600 16px var(--f-texto);transition:transform 150ms var(--curva),opacity 150ms}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--destaque);color:var(--sobre-destaque)}
+.btn.pri .preco{padding-left:12px;border-left:1px solid currentColor;border-left-color:color-mix(in oklab,currentColor 35%,transparent)}
+.btn.sec{height:48px;border:1px solid var(--tinta)}
+.btn.txt{height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.btn.perigo{height:48px;border:1px solid var(--erro);color:var(--erro)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.peq{height:40px;padding:0 16px;font-size:14px}
+.motivo{font-size:14px;color:var(--tinta-2);text-align:center;margin-top:-4px}
+
+/* flutuantes */
+.barra{flex:none;margin:12px 12px 0;height:56px;border-radius:999px;background:var(--destaque);color:var(--sobre-destaque);box-shadow:var(--s-flutuante);display:none;align-items:center;justify-content:space-between;padding:0 22px;font-weight:500;text-align:left}
+.barra.on{display:flex;animation:sobe 280ms var(--curva)}
+@keyframes sobe{from{transform:translateY(40px);opacity:0}}
+.barra small{display:block;font-size:13px;font-weight:400;opacity:.85;line-height:1.1}
+.fab{position:absolute;right:16px;bottom:8px;width:56px;height:56px;border-radius:50%;background:var(--destaque);color:var(--sobre-destaque);box-shadow:var(--s-flutuante);display:grid;place-items:center;z-index:21;transition:bottom 280ms var(--curva)}
+.fab svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.5}
+.veu{position:absolute;inset:0;background:rgb(28 26 23/.4);opacity:0;pointer-events:none;transition:opacity 280ms;z-index:30}
+.folha{position:absolute;left:0;right:0;bottom:0;height:92%;background:var(--papel);border-radius:20px 20px 0 0;box-shadow:var(--s-folha);transform:translateY(105%);transition:transform 280ms var(--curva);z-index:31;display:flex;flex-direction:column}
+.aberta .veu{opacity:1;pointer-events:auto}
+.folha.on{transform:none}
+.folha .puxa{width:40px;height:4px;border-radius:2px;background:var(--linha);margin:10px auto 0;flex:none}
+.folha header{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 20px;flex:none}
+.folha header h2{font:600 24px/1.2 var(--f-titulo)}
+.folha .corpo{flex:1;overflow:auto;padding:0 20px 20px}
+.folha footer{flex:none;padding:16px 20px 20px;border-top:1px solid var(--linha);display:flex;flex-direction:column;gap:10px}
+
+/* carrinho */
+.item{display:grid;grid-template-columns:64px 1fr auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--linha)}
+.mini{width:64px;height:80px}
+.item .nome{font-weight:600;line-height:1.3}
+.item .var{font-size:14px;color:var(--tinta-2);margin:2px 0 6px}
+.qtd{display:flex;align-items:center;margin-top:6px}
+.qtd button{width:44px;height:44px;font-size:20px}
+.qtd span{min-width:24px;text-align:center}
+.tot{display:flex;justify-content:space-between;font-weight:600;font-size:18px}
+
+/* mudou */
+.mud{display:grid;grid-template-columns:48px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--linha)}
+.mud .mini{width:48px;height:60px}
+.mud p{font-size:15px;color:var(--tinta-2)}
+
+/* chat */
+.chat .corpo{display:flex;flex-direction:column;gap:10px;background:var(--mesa);padding-top:16px}
+.bal{max-width:82%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.4}
+.bal.cli{align-self:flex-end;background:var(--tinta);color:var(--papel);border-bottom-right-radius:4px}
+.bal.ia{align-self:flex-start;background:var(--branco);border:1px solid var(--linha);border-bottom-left-radius:4px}
+.card{display:grid;grid-template-columns:72px 1fr;gap:12px;background:var(--branco);border:1px solid var(--linha);border-radius:8px;padding:10px;max-width:92%}
+.card .mini{width:72px;height:90px}
+.card .nome{font-weight:600;line-height:1.25}
+.card .acoes{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.aviso{align-self:stretch;display:flex;justify-content:space-between;align-items:center;padding:4px 4px 4px 14px;border-radius:8px;background:color-mix(in oklab,var(--destaque) 14%,var(--papel));font-size:14px}
+.campo-msg{display:flex;gap:8px;padding:12px 12px 16px;border-top:1px solid var(--linha);background:var(--papel)}
+.campo-msg input{flex:1}
+
+/* formulários */
+.campo{display:flex;flex-direction:column;gap:6px}
+.campo label{font:500 14px var(--f-texto)}
+.campo label i{font-style:normal;font-weight:400;color:var(--tinta-2)}
+input,textarea{font:400 16px var(--f-texto);height:48px;padding:0 14px;background:var(--papel);border:1px solid var(--borda-campo);border-radius:8px;color:var(--tinta);width:100%}
+input:focus-visible{border-color:var(--tinta)}
+.campo .ajuda{font-size:14px;color:var(--tinta-2)}
+.campo.err input{border-color:var(--erro)}
+.campo.err .ajuda{color:var(--erro)}
+.prefixo{position:relative}.prefixo span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--tinta-2)}.prefixo input{padding-left:44px}
+
+/* doc */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.sw{border:1px solid var(--linha);border-radius:8px;overflow:hidden;background:var(--papel);font-size:14px}
+.sw div{height:64px}
+.sw p{padding:8px 10px;line-height:1.3}
+.sw p b{display:block;font-weight:600}
+.sw p span{color:var(--tinta-2)}
+.destaques{display:flex;flex-wrap:wrap;gap:8px}
+.dq{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 8px;border-radius:999px;border:1px solid var(--linha);background:var(--papel);font-size:14px}
+.dq span{width:24px;height:24px;border-radius:50%}
+.dq[aria-pressed=true]{border-color:var(--tinta);box-shadow:inset 0 0 0 1px var(--tinta)}
+.escala{display:flex;flex-direction:column;gap:14px}
+.escala div{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--linha);padding-bottom:12px}
+.escala small{flex:none;width:96px;font-size:12px;color:var(--tinta-3)}
+.fila{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.painel{background:var(--mesa);padding:16px;border-radius:8px;display:flex;flex-direction:column;gap:12px}
+.cartao{background:var(--branco);border:1px solid var(--linha);border-radius:8px}
+.linha-ped{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border-bottom:1px solid var(--linha)}
+.linha-ped:last-child{border:0}
+.linha-ped b{font-weight:600}
+.linha-ped small{display:block;color:var(--tinta-2);font-size:14px}
+.nav-inf{display:flex;background:var(--branco);border:1px solid var(--linha);border-radius:8px}
+.nav-inf a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;font-size:12px;color:var(--tinta-2);text-decoration:none;border-top:3px solid transparent}
+.nav-inf a[aria-current]{color:var(--tinta);border-top-color:#C29A6B;font-weight:500}
+.nav-inf svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5}
+@media (prefers-reduced-motion:reduce){*{transition-duration:1ms!important;animation:none!important}}
+</style>
+</head>
+<body data-destaque="caramelo">
+<div class="demo">
+
+<!-- ================= PALCO: revista no celular ================= -->
+<div class="palco">
+  <div class="tela" id="tela">
+    <header class="cab">
+      <span class="marca" id="marca">Ateliê Bela Vista</span>
+      <div class="acoes">
+        <button class="ic" aria-label="Sumário"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+        <button class="ic" aria-label="Abrir carrinho" data-abre="carrinho"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="contador num" id="cont" hidden>0</span></button>
+      </div>
+    </header>
+
+    <div class="livro" id="livro" aria-live="polite">
+      <!-- capa -->
+      <section class="pag capa" aria-roledescription="página" aria-label="Capa">
+        <div class="foto" style="--f1:#cdb89a;--f2:#8f7556"><div class="silh"></div></div>
+        <div class="deg"></div>
+        <div class="txt">
+          <h1 id="capa-nome">Ateliê Bela Vista</h1>
+          <p>Coleção · 32 peças</p>
+          <p class="dica"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 12H5m5-5-5 5 5 5"/></svg>Arraste para folhear</p>
+        </div>
+        <div class="luz"></div>
+      </section>
+      <!-- abertura -->
+      <section class="pag abert" aria-roledescription="página" aria-label="Destaques">
+        <div class="foto" style="--f1:#c9b6a0;--f2:#7d6a58"><div class="silh"></div></div>
+        <div class="txt"><p class="sec">Seção 1 · 6 peças</p><h2>Destaques</h2></div>
+        <div class="luz"></div>
+      </section>
+      <!-- produto 1 -->
+      <section class="pag prod" aria-roledescription="página" aria-label="Vestido Midi Linho">
+        <div class="foto" id="foto1" style="--f1:#e1d2bb;--f2:#b39a78"><span class="marcador">Novidade</span><div class="silh"></div>
+          <div class="pontos"><button aria-current="true" aria-label="Foto 1 de 3"></button><button aria-label="Foto 2 de 3"></button><button aria-label="Foto 3 de 3"></button></div>
+        </div>
+        <div class="info">
+          <h3>Vestido Midi Linho</h3>
+          <p class="desc">Linho leve com forro de viscose, alças reguláveis e fenda lateral. Modelagem solta que veste do P ao GG.</p>
+          <div class="lin"><span class="rot">Cor: <b id="nome-cor">Areia</b></span>
+            <div class="cores" role="group" aria-label="Cor">
+              <button class="cor" aria-pressed="true" data-cor="Areia" data-f="#e1d2bb,#b39a78" style="--c:#D8C3A5"><span></span></button>
+              <button class="cor" aria-pressed="false" data-cor="Preta" data-f="#5a5550,#1c1a17" style="--c:#1C1A17"><span></span></button>
+              <button class="cor" aria-pressed="false" data-cor="Oliva" data-f="#a3a06a,#5f5c30" style="--c:#6E6B3A"><span></span></button>
+              <button class="cor" aria-pressed="false" data-cor="Off-white" data-f="#f6f2ea,#d6cfc2" style="--c:#F2EEE6"><span></span></button>
+            </div>
+          </div>
+          <div class="lin"><span class="rot">Tamanho</span>
+            <div class="tams" role="group" aria-label="Tamanho">
+              <button class="tam" aria-pressed="false" data-s="disp">P</button>
+              <button class="tam poucas" aria-pressed="false" data-s="ult" data-n="2">M</button>
+              <button class="tam zero" aria-pressed="false" data-s="esg">G</button>
+              <button class="tam zero" aria-pressed="false" data-s="volta">GG</button>
+            </div>
+            <span id="selo-tam"></span>
+          </div>
+          <button class="btn pri" id="add" disabled><span id="add-txt">Adicionar</span><span class="preco num">R$ 89,90</span></button>
+          <p class="motivo" id="motivo">Escolha um tamanho</p>
+        </div>
+        <div class="luz"></div>
+      </section>
+      <!-- produto 2 -->
+      <section class="pag prod" aria-roledescription="página" aria-label="Blusa Laço">
+        <div class="foto" style="--f1:#d7c9c4;--f2:#8e7a74"><span class="marcador">Destaque</span><div class="silh"></div>
+          <div class="pontos"><button aria-current="true" aria-label="Foto 1 de 2"></button><button aria-label="Foto 2 de 2"></button></div>
+        </div>
+        <div class="info">
+          <h3>Blusa Laço</h3>
+          <p class="desc">Crepe com laço no decote. Toda esgotada nesta cor: a lojista marcou que volta em breve.</p>
+          <div class="lin"><span class="rot">Cor: <b>Rosê</b></span><div class="cores"><button class="cor" aria-pressed="true" style="--c:#C9A9A2"><span></span></button></div></div>
+          <div class="lin"><span class="selo volta">Volta em breve</span></div>
+          <button class="btn pri" disabled><span>Volta em breve</span><span class="preco num">R$ 39,90</span></button>
+        </div>
+        <div class="luz"></div>
+      </section>
+      <!-- final -->
+      <section class="pag" aria-roledescription="página" aria-label="Fim" style="display:flex;flex-direction:column;justify-content:center;gap:16px;padding:32px 20px">
+        <h2 class="tit" style="font-size:32px;font-weight:500;line-height:1.1">Ateliê Bela Vista</h2>
+        <p style="color:var(--tinta-2)">Rua Oriente, 600 · Brás. Despachamos para excursões de segunda a sábado.</p>
+        <button class="btn sec">Chamar no WhatsApp</button>
+        <p style="font-size:12px;color:var(--tinta-3);margin-top:24px">Feito com Catalogou</p>
+        <div class="luz"></div>
+      </section>
+    </div>
+
+    <button class="barra" id="barra" data-abre="carrinho" aria-label="Ver carrinho"><span><span id="barra-qtd" class="num">1 peça · R$ 89,90</span><small id="barra-min">Faltam 11 peças para o pedido mínimo</small></span><span>Ver carrinho</span></button>
+    <footer class="rod">
+      <button class="ic" id="ant" aria-label="Página anterior"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <span class="ind num" id="ind">1 de 5</span>
+      <button class="ic" id="prox" aria-label="Próxima página"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    </footer>
+
+    <button class="fab" data-abre="chat" aria-label="Conversar com a assistente"><svg viewBox="0 0 24 24"><path d="M5 18.5V6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H9l-4 2.5Z"/></svg></button>
+
+    <div class="veu" data-fecha></div>
+
+    <!-- carrinho -->
+    <div class="folha" id="f-carrinho" role="dialog" aria-label="Carrinho">
+      <div class="puxa"></div>
+      <header><h2>Carrinho</h2><button class="ic" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <div class="corpo">
+        <div class="item"><div class="mini foto" style="--f1:#e1d2bb;--f2:#b39a78"></div>
+          <div><p class="nome">Vestido Midi Linho</p><p class="var">Areia · M</p><span class="selo ult">Últimas 2 unidades</span>
+            <div class="qtd"><button aria-label="Diminuir">−</button><span class="num">2</span><button aria-label="Aumentar" disabled style="opacity:.35">+</button></div></div>
+          <p class="num" style="font-weight:600">R$ 179,80</p></div>
+        <div class="item"><div class="mini foto" style="--f1:#5a5550;--f2:#1c1a17"></div>
+          <div><p class="nome">Vestido Midi Linho</p><p class="var">Preta · P</p><span class="selo">Disponível</span>
+            <div class="qtd"><button aria-label="Diminuir">−</button><span class="num">6</span><button aria-label="Aumentar">+</button></div></div>
+          <p class="num" style="font-weight:600">R$ 539,40</p></div>
+      </div>
+      <footer>
+        <div class="tot num"><span>8 peças</span><span>R$ 719,20</span></div>
+        <p class="motivo" style="text-align:left;margin:0">Faltam 4 peças para o pedido mínimo de 12</p>
+        <button class="btn pri" disabled>Enviar pedido</button>
+        <button class="btn txt" data-abre="mudou" style="align-self:center">Ver exemplo: “o que mudou”</button>
+      </footer>
+    </div>
+
+    <!-- o que mudou -->
+    <div class="folha" id="f-mudou" role="dialog" aria-label="O que mudou">
+      <div class="puxa"></div>
+      <header><h2 style="font-size:22px">Algumas peças mudaram enquanto você escolhia</h2><button class="ic" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <div class="corpo">
+        <div class="mud"><div class="mini foto" style="--f1:#e1d2bb;--f2:#b39a78"></div><div><b>Vestido Midi Linho · Areia · M</b><p>Você pediu 3, restam 2. Ajustamos para 2.</p></div></div>
+        <div class="mud"><div class="mini foto" style="--f1:#d7c9c4;--f2:#8e7a74"></div><div><b>Blusa Laço · Rosê · P</b><p>Esgotou. Removemos do carrinho.</p><span class="selo esg" style="margin-top:6px">Esgotado</span></div></div>
+        <div class="mud"><div class="mini foto" style="--f1:#a3a06a;--f2:#5f5c30"></div><div><b>Saia Midi · Oliva · G</b><p>O preço mudou de R$ 59,90 para R$ 64,90.</p></div></div>
+      </div>
+      <footer>
+        <div class="tot num"><span>14 peças</span><span>R$ 1.088,60</span></div>
+        <button class="btn pri">Enviar pedido ajustado</button>
+        <button class="btn txt" data-abre="carrinho" style="align-self:center">Voltar ao carrinho</button>
+      </footer>
+    </div>
+
+    <!-- chat -->
+    <div class="folha chat" id="f-chat" role="dialog" aria-label="Assistente">
+      <div class="puxa"></div>
+      <header><h2 style="font-size:20px">Assistente da Ateliê Bela Vista</h2><button class="ic" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <div class="corpo">
+        <p class="bal cli">Tem vestido de linho no M?</p>
+        <p class="bal ia">Tenho este, no M ainda há 2 unidades na cor Areia:</p>
+        <div class="card"><div class="mini foto" style="--f1:#e1d2bb;--f2:#b39a78"></div>
+          <div><p class="nome">Vestido Midi Linho</p><p class="num" style="font-size:14px">R$ 89,90</p><span class="selo ult" style="margin-top:4px">Últimas 2 unidades</span>
+            <div class="acoes"><button class="btn sec peq">Ver na revista</button><button class="btn pri peq">Adicionar</button></div></div></div>
+        <p class="bal cli">Coloca 2 no M, cor areia</p>
+        <div class="aviso"><span>Adicionado: Vestido Midi Linho · Areia · M</span><button class="btn txt" style="height:40px">Desfazer</button></div>
+      </div>
+      <div class="campo-msg"><input aria-label="Mensagem" placeholder="Escreva sua mensagem"><button class="ic" aria-label="Enviar" style="background:var(--tinta);color:var(--papel)"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DOCUMENTAÇÃO ================= -->
+<main class="doc">
+  <section>
+    <h2>Revista de moda com etiqueta de loja</h2>
+    <p class="leg">Demonstração do <code>MASTER.md</code>. A revista ao lado funciona: arraste a página para a esquerda (ou use as setas), escolha cor e tamanho, adicione, abra o carrinho e a assistente. As fotos são formas provisórias. No app real entram as fotos da lojista.</p>
+  </section>
+
+  <section>
+    <h2>Cor de destaque da loja</h2>
+    <p class="leg">A lojista escolhe uma de oito. Ela pinta o botão principal, a barra do carrinho, o botão da assistente e o contador. Toque para ver a revista mudar.</p>
+    <div class="destaques" id="destaques">
+      <button class="dq" aria-pressed="true" data-d="caramelo"><span style="background:#C29A6B"></span>Caramelo (padrão)</button>
+      <button class="dq" aria-pressed="false" data-d="terracota"><span style="background:#A64B2A"></span>Terracota</button>
+      <button class="dq" aria-pressed="false" data-d="rosa"><span style="background:#A3536D"></span>Rosa queimado</button>
+      <button class="dq" aria-pressed="false" data-d="vinho"><span style="background:#6D1F35"></span>Vinho</button>
+      <button class="dq" aria-pressed="false" data-d="oliva"><span style="background:#646B2C"></span>Oliva</button>
+      <button class="dq" aria-pressed="false" data-d="esmeralda"><span style="background:#1D6A50"></span>Esmeralda</button>
+      <button class="dq" aria-pressed="false" data-d="marinho"><span style="background:#1F2E57"></span>Marinho</button>
+      <button class="dq" aria-pressed="false" data-d="preto"><span style="background:#1C1A17"></span>Preto</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cores base</h2>
+    <p class="leg">Fixas em todas as lojas. Todo texto passa no contraste AA.</p>
+    <div class="swatches">
+      <div class="sw"><div style="background:#FAF8F4"></div><p><b>Papel</b><span>#FAF8F4 · página</span></p></div>
+      <div class="sw"><div style="background:#ECE9E4"></div><p><b>Mesa</b><span>#ECE9E4 · fundo</span></p></div>
+      <div class="sw"><div style="background:#1C1A17"></div><p><b>Tinta</b><span>#1C1A17 · texto</span></p></div>
+      <div class="sw"><div style="background:#57524B"></div><p><b>Tinta 2</b><span>#57524B · secundário</span></p></div>
+      <div class="sw"><div style="background:#69635A"></div><p><b>Tinta 3</b><span>#69635A · apoio</span></p></div>
+      <div class="sw"><div style="background:#D9D3CA"></div><p><b>Linha</b><span>#D9D3CA · divisória</span></p></div>
+      <div class="sw"><div style="background:#8C857A"></div><p><b>Borda de campo</b><span>#8C857A</span></p></div>
+      <div class="sw"><div style="background:#A12A1F"></div><p><b>Erro</b><span>#A12A1F</span></p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Etiquetas de status</h2>
+    <p class="leg">Forma de etiqueta de roupa, com o furo do barbante. A cor ajuda, mas o texto sempre diz o status.</p>
+    <div class="bloco fila">
+      <span class="selo">Disponível</span><span class="selo ult">Últimas 3 unidades</span><span class="selo ult">Última unidade</span><span class="selo esg">Esgotado</span><span class="selo volta">Volta em breve</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tipografia</h2>
+    <p class="leg">Bodoni Moda nos títulos, Jost em todo o resto. Nada de Jost fina: peso 400 para cima.</p>
+    <div class="bloco escala">
+      <div><small>Capa 44</small><span class="tit" style="font-size:44px;font-weight:500;line-height:1">Ateliê Bela Vista</span></div>
+      <div><small>Abertura 40</small><span class="tit" style="font-size:40px;font-weight:500;line-height:1.05">Vestidos</span></div>
+      <div><small>Produto 22</small><span class="tit" style="font-size:22px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Saia Midi Plissada</span></div>
+      <div><small>Preço 20</small><span class="num" style="font-size:20px;font-weight:600">R$ 1.234,90</span></div>
+      <div><small>Corpo 16</small><span>Linho leve com forro, veste do P ao GG.</span></div>
+      <div><small>Apoio 14</small><span style="font-size:14px;color:var(--tinta-2)">Faltam 4 peças para o pedido mínimo de 12</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Botões</h2>
+    <div class="bloco" style="display:flex;flex-direction:column;gap:12px;max-width:420px">
+      <button class="btn pri"><span>Adicionar</span><span class="preco num">R$ 89,90</span></button>
+      <button class="btn sec">Continuar escolhendo</button>
+      <button class="btn pri" disabled>Enviar pedido</button>
+      <p class="motivo">Faltam 4 peças para o pedido mínimo de 12</p>
+      <div class="fila"><button class="btn txt">Desfazer</button><button class="btn perigo" style="flex:1">Cancelar pedido</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Formulários</h2>
+    <p class="leg">Rótulo sempre acima, 16px nos campos, erro dizendo o que fazer.</p>
+    <div class="bloco" style="display:flex;flex-direction:column;gap:18px;max-width:480px">
+      <div class="campo"><label for="n">Seu nome</label><input id="n" value="Ana Souza"></div>
+      <div class="campo"><label for="w">WhatsApp</label><input id="w" inputmode="tel" value="(11) 98888-7777"></div>
+      <div class="campo"><label for="c">Cidade/UF <i>(opcional)</i></label><input id="c" placeholder="Goiânia/GO"></div>
+      <div class="campo err"><label for="s">Endereço da loja</label><input id="s" value="Loja da Maria" aria-describedby="se"><p class="ajuda" id="se">Use só letras minúsculas, números e hífen. Exemplo: loja-da-maria</p></div>
+      <div class="campo"><label for="p">Preço</label><div class="prefixo"><span>R$</span><input id="p" inputmode="decimal" value="89,90"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Painel da lojista</h2>
+    <p class="leg">Mesma base, cor fixa da plataforma (caramelo), sem a cor da loja. Listas em vez de tabelas no celular.</p>
+    <div class="painel" style="max-width:420px">
+      <h3 class="tit" style="font-size:24px;font-weight:600">Pedidos</h3>
+      <div class="cartao">
+        <div class="linha-ped"><div><b class="num">#0042 · Ana Souza</b><small>14 peças · R$ 1.088,60 · há 2 h</small></div><span class="selo pend">Pendente</span></div>
+        <div class="linha-ped"><div><b class="num">#0041 · Joana Lima</b><small>24 peças · R$ 1.902,00</small></div><span class="selo">Confirmado</span></div>
+        <div class="linha-ped"><div><b class="num">#0039 · Rita Alves</b><small>Reativar até 18/11 às 14h</small></div><span class="selo esg">Expirado</span></div>
+      </div>
+      <nav class="nav-inf">
+        <a href="#" aria-current="page"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6M9 13h6"/></svg>Pedidos</a>
+        <a href="#"><svg viewBox="0 0 24 24"><path d="M8 4l-4 4 3 2v10h10V10l3-2-4-4c-1 2-2.5 3-4 3S9 6 8 4Z"/></svg>Produtos</a>
+        <a href="#"><svg viewBox="0 0 24 24"><path d="M4 10l2-6h12l2 6M5 10v10h14V10M4 10h16"/></svg>Loja</a>
+        <a href="#"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>Mais</a>
+      </nav>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+(() => {
+  const tela = document.getElementById('tela');
+  const livro = document.getElementById('livro');
+  const pags = [...livro.querySelectorAll('.pag')];
+  const ind = document.getElementById('ind');
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0;
+
+  function arrumar() {
+    pags.forEach((p, k) => {
+      p.style.transition = 'none';
+      p.style.zIndex = k < i ? 0 : 100 - k;
+      p.style.setProperty('--a', k < i ? -180 : 0);
+      p.querySelector('.luz').style.opacity = 0;
+      p.style.visibility = k < i - 1 || k > i + 1 ? 'hidden' : 'visible';
+    });
+    ind.textContent = `${i + 1} de ${pags.length}`;
+  }
+  function definir(p, a) {
+    p.style.setProperty('--a', a);
+    p.querySelector('.luz').style.opacity = Math.sin(Math.abs(a) * Math.PI / 180) * .25;
+  }
+  function animar(p, de, para, fim) {
+    if (reduz) { fim(); arrumar(); return; }
+    const dur = 450 * Math.abs(para - de) / 180 + 80;
+    p.style.willChange = 'transform';
+    p.style.transition = `transform ${dur}ms cubic-bezier(.3,.7,.2,1)`;
+    p.querySelector('.luz').style.transition = `opacity ${dur}ms`;
+    requestAnimationFrame(() => definir(p, para));
+    setTimeout(() => { p.style.willChange = ''; p.querySelector('.luz').style.transition = ''; fim(); arrumar(); }, dur + 20);
+  }
+  function prox() { if (i >= pags.length - 1) return; const p = pags[i]; p.style.zIndex = 200; animar(p, 0, -180, () => i++); }
+  function ant() { if (i <= 0) return; const p = pags[i - 1]; p.style.zIndex = 200; p.style.visibility = 'visible'; animar(p, -180, 0, () => i--); }
+  document.getElementById('prox').onclick = prox;
+  document.getElementById('ant').onclick = ant;
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight') prox(); if (e.key === 'ArrowLeft') ant(); if (e.key === 'Escape') fechar(); });
+
+  // arrastar com o dedo
+  let x0 = null, y0 = 0, alvo = null, modo = null, w = 1, t0 = 0, dx = 0;
+  livro.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; x0 = e.clientX; y0 = e.clientY; w = livro.clientWidth; t0 = performance.now(); modo = null; dx = 0; });
+  livro.addEventListener('pointermove', e => {
+    if (x0 === null) return;
+    dx = e.clientX - x0; const dy = e.clientY - y0;
+    if (!modo) {
+      if (Math.hypot(dx, dy) < 10) return;
+      if (Math.abs(dy) > Math.abs(dx) * .58) { x0 = null; return; }
+      if (dx < 0 && i < pags.length - 1) { modo = 'prox'; alvo = pags[i]; }
+      else if (dx > 0 && i > 0) { modo = 'ant'; alvo = pags[i - 1]; alvo.style.visibility = 'visible'; }
+      else { x0 = null; return; }
+      alvo.style.transition = 'none'; alvo.style.zIndex = 200; alvo.style.willChange = 'transform';
+      livro.setPointerCapture(e.pointerId);
+    }
+    let a = modo === 'prox' ? Math.max(-180, Math.min(0, dx / w * 180)) : Math.max(-180, Math.min(0, -180 + dx / w * 180));
+    definir(alvo, a);
+  });
+  livro.addEventListener('pointerup', e => {
+    if (x0 === null) return;
+    const v = Math.abs(dx) / (performance.now() - t0);
+    if (!modo) { // toque nas bordas laterais
+      const r = livro.getBoundingClientRect(), px = (e.clientX - r.left) / r.width;
+      if (px > .8) prox(); else if (px < .2) ant();
+      x0 = null; return;
+    }
+    const passou = Math.abs(dx) / w > .35 || v > .5;
+    const atual = parseFloat(alvo.style.getPropertyValue('--a'));
+    if (modo === 'prox') animar(alvo, atual, passou ? -180 : 0, () => { if (passou) i++; });
+    else animar(alvo, atual, passou ? 0 : -180, () => { if (passou) i--; });
+    x0 = null; modo = null;
+  });
+  arrumar();
+
+  // cor e tamanho
+  const add = document.getElementById('add'), motivo = document.getElementById('motivo'), seloTam = document.getElementById('selo-tam');
+  const textos = { disp: ['', 'Disponível'], ult: ['ult', n => n == 1 ? 'Última unidade' : `Últimas ${n} unidades`], esg: ['esg', 'Esgotado'], volta: ['volta', 'Volta em breve'] };
+  document.querySelectorAll('.cor[data-cor]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.cor[data-cor]').forEach(o => o.setAttribute('aria-pressed', o === b));
+    document.getElementById('nome-cor').textContent = b.dataset.cor;
+    const [a, c] = b.dataset.f.split(','); const f = document.getElementById('foto1'); f.style.setProperty('--f1', a); f.style.setProperty('--f2', c);
+  });
+  document.querySelectorAll('.tam').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.tam').forEach(o => o.setAttribute('aria-pressed', o === b));
+    const s = b.dataset.s, [cls, t] = textos[s];
+    seloTam.innerHTML = `<span class="selo ${cls}">${typeof t === 'function' ? t(b.dataset.n) : t}</span>`;
+    const ok = s === 'disp' || s === 'ult';
+    add.disabled = !ok; motivo.textContent = ok ? '' : (s === 'volta' ? 'Este tamanho volta em breve' : 'Este tamanho esgotou');
+    document.getElementById('add-txt').textContent = ok ? 'Adicionar' : textos[s][1];
+  });
+  let qtd = 0; const cont = document.getElementById('cont');
+  add.onclick = () => {
+    qtd++; cont.hidden = false; cont.textContent = qtd; cont.classList.remove('pulsa'); void cont.offsetWidth; cont.classList.add('pulsa');
+    document.getElementById('add-txt').textContent = 'Adicionado ✓'; setTimeout(() => document.getElementById('add-txt').textContent = 'Adicionar', 1500);
+    document.getElementById('barra-qtd').textContent = `${qtd} ${qtd > 1 ? 'peças' : 'peça'} · R$ ${(qtd * 89.9).toFixed(2).replace('.', ',')}`;
+    document.getElementById('barra-min').textContent = qtd >= 12 ? '' : `Faltam ${12 - qtd} peças para o pedido mínimo`;
+    document.getElementById('barra').classList.add('on'); tela.classList.add('com-barra');
+  };
+
+  // folhas
+  function fechar() { tela.classList.remove('aberta'); tela.querySelectorAll('.folha').forEach(f => f.classList.remove('on')); }
+  tela.addEventListener('click', e => {
+    const a = e.target.closest('[data-abre]'); if (a) { fechar(); tela.classList.add('aberta'); document.getElementById('f-' + a.dataset.abre).classList.add('on'); return; }
+    if (e.target.closest('[data-fecha]')) fechar();
+  });
+
+  // cor de destaque
+  document.querySelectorAll('.dq').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.dq').forEach(o => o.setAttribute('aria-pressed', o === b));
+    document.body.dataset.destaque = b.dataset.d;
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Antes de cada commit: lint, tipos e testes unitários. Qualquer falha impede o commit.
+npm run -s lint && npx tsc --noEmit && npm run -s test
