@@ -10,7 +10,7 @@ Catálogo digital em formato de revista para lojistas do Brás, em São Paulo. A
 |---|---|---|---|
 | ![Página de uma peça na revista, no celular](docs/imagens/revista-celular.png) | ![Conversa em que a assistente mostra duas peças](docs/imagens/assistente.png) | ![Tela que avisa que falta enviar o pedido no WhatsApp](docs/imagens/pedido-cliente.png) | ![Detalhe do pedido no painel da lojista](docs/imagens/pedido-lojista.png) |
 
-*Telas de uma loja de demonstração, com fotos feitas por IA e a assistente em modo de teste.*
+*Telas de uma loja de demonstração, com fotos feitas por IA.*
 
 ## O problema
 
